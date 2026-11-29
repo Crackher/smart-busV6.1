@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART BUS | Enterprise Travel Assistant v6.0</title>
+    <style>
+        :root {
+            --bg: #060913;
+            --sidebar: #0B1120;
+            --card: #111A2E;
+            --card-hover: #1A2640;
+            --accent: #00E575;
+            --accent-blue: #38BDF8;
+            --white: #F8FAFC;
+            --muted: #8A99AD;
+            --orange: #FB923C;
+            --red: #F87171;
+            --border: #1E293B;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--white);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Mobile Header */
+        .mobile-header {
+            display: none;
+            background-color: var(--sidebar);
+            padding: 15px 20px;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .menu-toggle {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--white);
+            font-size: 20px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+            transition: transform 0.3s ease;
+            z-index: 999;
+        }
+
+        .logo-frame {
+            display: flex;
+            align-items: center;
+            padding: 26px 24px;
+            gap: 12px;
+        }
+
+        .logo-icon { font-size: 28px; }
+        .logo-text { font-size: 18px; font-weight: 700; letter-spacing: 0.5px; }
+
+        .sidebar-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            padding: 15px 25px 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 0 12px;
+            flex: 1;
+        }
+
+        .menu-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 14px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .menu-btn:hover {
+            background-color: var(--card);
+            color: var(--white);
+        }
+
+        .menu-btn.active {
+            background-color: var(--card);
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .menu-btn.active::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 6px;
+            bottom: 6px;
+            width: 4px;
+            background-color: var(--accent);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .bottom-card {
+            background-color: var(--card);
+            margin: 20px 16px;
+            padding: 14px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .bottom-card-title {
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .bottom-card-sub {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        /* Main Content */
+        .content {
+            flex: 1;
+            padding: 25px 40px;
+            overflow-y: auto;
+            max-width: 100%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 24px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .status-badge {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 6px;
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .card {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: #060913;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary:hover {
+            background-color: #00FF85;
+        }
+
+        /* Dashboard Grids */
+        .welcome-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .stat-box {
+            background-color: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .stat-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .stat-val {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .split-grid {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: 18px;
+        }
+
+        .progress-bg {
+            background-color: var(--border);
+            height: 10px;
+            border-radius: 5px;
+            margin: 16px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background-color: var(--accent);
+            height: 100%;
+            width: 62%;
+            border-radius: 5px;
+        }
+
+        .shortcut-btn {
+            width: 100%;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--white);
+            padding: 14px 15px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .shortcut-btn:hover {
+            background-color: var(--card-hover);
+            color: var(--accent);
+        }
+
+        /* Inputs & Forms */
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .input-dark {
+            width: 100%;
+            background-color: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--white);
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 14px;
+            outline: none;
+        }
+
+        .input-dark:focus {
+            border-color: var(--accent);
+        }
+
+        /* Enhanced Map Styling */
+        .map-wrapper {
+            position: relative;
+            width: 100%;
+            height: 440px;
+            background: #0B1322;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        canvas#radarCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .map-overlay-hud {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            background: rgba(11, 17, 32, 0.88);
+            backdrop-filter: blur(6px);
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .map-overlay-hud span {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* Reviews */
+        .review-item {
+            background-color: #162238;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .review-header {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .review-body {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        /* Segments & Trips */
+        .list-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .pill-badge {
+            background-color: var(--bg);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* Seat Plan */
+        .seat-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 320px;
+            margin: 20px auto;
+            background: var(--bg);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .seat-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 30px 1fr;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .seat-btn {
+            height: 44px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .seat-btn:active { transform: scale(0.95); }
+        .seat-selected { background-color: var(--accent); color: #060913; }
+        .seat-empty { background-color: #1E293B; color: var(--white); }
+        .seat-taken { background-color: #141D30; color: var(--muted); cursor: not-allowed; }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: var(--accent);
+            color: #060913;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 2000;
+        }
+
+        #toast.show { opacity: 1; }
+
+        /* Responsive Rules */
+        @media (max-width: 900px) {
+            body { flex-direction: column; }
+            .mobile-header { display: flex; }
+            .sidebar {
+                position: fixed;
+                top: 60px;
+                bottom: 0;
+                left: 0;
+                transform: translateX(-100%);
+            }
+            .sidebar.open { transform: translateX(0); }
+            .content {
+                margin-top: 60px;
+                padding: 20px 16px;
+            }
+            .split-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:22px;">🚍</span>
+            <span style="font-weight:700; font-size:16px;">SMART BUS</span>
+        </div>
+        <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="logo-frame">
+            <span class="logo-icon">🚍</span>
+            <span class="logo-text">SMART BUS</span>
+        </div>
+        <div class="sidebar-label">YOLCU & OPERASYON</div>
+        <nav class="menu-list" id="menuList"></nav>
+        <div class="bottom-card">
+            <div class="bottom-card-title">Enterprise v6.0 Aktif</div>
+            <div class="bottom-card-sub">Güvenli Yolcu Protokolü</div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="content" id="mainContent"></main>
+
+    <!-- Toast Notification -->
+    <div id="toast"></div>
+
+    <script>
+        const state = {
+            currentPage: "Dashboard",
+            selectedSeat: 24,
+            activePnr: "SB-2026-9041",
+            driverInfo: {
+                name: "Ahmet Yılmaz",
+                experience: "12 Yıl",
+                lastMonthTrips: 28,
+                rating: 4.9,
+                license: "Sınıf D (Profesyonel Yolcu Taşımacılığı)",
+                badge: "Yılın Güvenli Şoförü Ödüllü"
+            },
+            reviews: [
+                { user: "Mehmet D.", rating: 5, comment: "Çok dikkatli ve kibar bir şofördü, yolculuk çok konforlu geçti.", date: "05.12.2026" },
+                { user: "Zeynep K.", rating: 5, comment: "Zamanında varış ve temiz otobüs, teşekkürler.", date: "01.12.2026" }
+            ],
+            segments: [
+                { from: "İstanbul (Esenler)", to: "Kocaeli (Gebze)", km: 65, est: "50 dk", act: "48 dk", speed: 82, delay: "0 dk", status: "Tamamlandı" },
+                { from: "Kocaeli (Gebze)", to: "Sakarya (Adapazarı)", km: 75, est: "55 dk", act: "52 dk", speed: 90, delay: "0 dk", status: "Tamamlandı" },
+                { from: "Sakarya (Adapazarı)", to: "Bolu (Dağı Tesisleri)", km: 85, est: "1 sa 10 dk", act: "1 sa 18 dk", speed: 75, delay: "+8 dk", status: "Aktif Bölüm" },
+                { from: "Bolu (Dağı Tesisleri)", to: "Ankara (AŞTİ)", km: 190, est: "2 sa 15 dk", act: "-", speed: 0, delay: "-", status: "Bekliyor" }
+            ]
+        };
+
+        const menuItems = [
+            { name: "Dashboard", icon: "📊" },
+            { name: "Sefer Sorgula", icon: "🔍" },
+            { name: "Canlı Takip", icon: "🛰️" },
+            { name: "Şoför & Yorumlar", icon: "👨‍✈️" },
+            { name: "Güzergah Bölümleri", icon: "📈" },
+            { name: "Koltuk Seçimi", icon: "💺" },
+            { name: "Yolculuklarım", icon: "🎫" },
+            { name: "Ayarlar", icon: "⚙️" }
+        ];
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 3000);
+        }
+
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("open");
+        }
+
+        function renderMenu() {
+            const list = document.getElementById("menuList");
+            list.innerHTML = menuItems.map(item => `
+                <button class="menu-btn ${state.currentPage === item.name ? 'active' : ''}" onclick="navigate('${item.name}')">
+                    <span>${item.icon}</span>
+                    <span>${item.name}</span>
+                </button>
+            `).join("");
+        }
+
+        function navigate(page) {
+            state.currentPage = page;
+            renderMenu();
+            document.getElementById("sidebar").classList.remove("open");
+
+            const routes = {
+                "Dashboard": renderDashboard,
+                "Sefer Sorgula": renderSearch,
+                "Canlı Takip": renderTracking,
+                "Şoför & Yorumlar": renderDriver,
+                "Güzergah Bölümleri": renderSegments,
+                "Koltuk Seçimi": renderSeats,
+                "Yolculuklarım": renderTrips,
+                "Ayarlar": renderSettings
+            };
+            if (routes[page]) routes[page]();
+        }
+
+        function headerHTML(title, subtitle) {
+            return `
+                <div class="header">
+                    <div>
+                        <h1>${title}</h1>
+                        <p>${subtitle}</p>
+                    </div>
+                    <div class="status-badge">🟢 CANLI SİSTEM</div>
+                </div>
+            `;
+        }
+
+        // 1. DASHBOARD
+        function renderDashboard() {
+            const d = state.driverInfo;
+            document.getElementById("mainContent").innerHTML = `
+                ${headerHTML("Genel Bakış & Kontrol Paneli", "Aktif seferler, şoför performans puanı ve güzergah durumu.")}
+                <div class="card welcome-card">
+                    <div>
+                        <h2 style="font-size:20px; margin-bottom:6px;">İyi Yolculuklar, Yolcu! 🚍</h2>
+                        <p style="color:var(--muted); font-size:13px;">Şoför: ${d.name} (Puan: ${d.rating} ⭐) • Plaka: 34 ABC 78</p>
+                    </div>
+                    <button class="btn-primary" onclick="navigate('Canlı Takip')">Harita Radarına Git →</button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-title">ŞOFÖR PUANI</div>
+                        <div class="stat-val" style="color:var(--accent);">${d.rating} / 5.0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-title">SON 1 AY SEFER</div>
+                        <div class="stat-val" style="color:var(--accent-blue);">${d.lastMonthTrips} Sefer</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-title">KALAN SÜRE</div>
+                        <div class="stat-val" style="color:var(--orange);">3 sa 12 dk</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-title">ANLIK HIZ</div>
+                        <div class="stat-val" style="color:var(--white);">88 km/s</div>
+                    </div>
+                </div>
+
+                <div class="split-grid">
+                    <div class="card">
+                        <div class="stat-title">ANLIK ROTA İLERLEMESİ</div>
+                        <h3 style="font-size:18px; margin:10px 0 4px;">Sakarya (Adapazarı) → Bolu (Dağı)</h3>
+                        <p style="color:var(--muted); font-size:13px;">Şoför Performansı: Mükemmel • Konfor Skoru: %98</p>
+                        <div class="progress-bg"><div class="progress-fill"></div></div>
+                        <p style="color:var(--accent); font-size:13px; font-weight:700;">Durum: Bolu Dağı tırmanışı sürüyor</p>
+                    </div>
+                    <div class="card">
+                        <div class="stat-title" style="margin-bottom:14px;">HIZLI MODÜLLER</div>
+                        <button class="shortcut-btn" onclick="navigate('Şoför & Yorumlar')">👨‍✈️ Şoför Detayları & Yorum Yap →</button>
+                        <button class="shortcut-btn" onclick="navigate('Canlı Takip')">🛰️ Google Tarzı Harita →</button>
+                        <button class="shortcut-btn" onclick="navigate('Sefer Sorgula')">🔍 Sefer Sorgula →</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 2. SEARCH
+        function renderSearch() {
+            document.getElementById("mainContent").innerHTML = `
+                ${headerHTML("Sefer Sorgula (Adapter Mimarisi)", "PNR numarası ile sefer ve bilet detaylarını getirin.")}
+                <div class="card">
+                    <label class="form-label">PNR / REZERVASYON NUMARASI</label>
+                    <input type="text" id="pnrInput" class="input-dark" value="${state.activePnr}">
+                    <button class="btn-primary" onclick="executeSearch()">Seferi Sorgula</button>
+                </div>
+                <div id="searchResult"></div>
+            `;
+        }
+
+        function executeSearch() {
+            const pnr = document.getElementById("pnrInput").value.trim() || state.activePnr;
+            state.activePnr = pnr;
+            document.getElementById("searchResult").innerHTML = `
+                <div class="card">
+                    <div style="color:var(--accent); font-size:12px; font-weight:700; margin-bottom:6px;">✓ BAŞARILI BULGU (PNR: ${pnr})</div>
+                    <h2 style="font-size:20px; margin-bottom:8px;">İstanbul (Esenler) → Ankara (AŞTİ)</h2>
+                    <p style="color:var(--accent-blue); font-size:13px; margin-bottom:6px;">Şoför: ${state.driverInfo.name} • Plaka: 34 ABC 78 • Koltuk: ${state.selectedSeat}</p>
+                    <p style="font-size:13px;">Kalkış: 09:00 | Varış: 18:45 | Durum: Aktif Yolculukta</p>
+                </div>
+            `;
+        }
+
+        // 3. LIVE TRACKING (ENHANCED GOOGLE MAPS RADAR)
+        let radarAnimFrame;
+        function renderTracking() {
+            document.getElementById("mainContent").innerHTML = `
+                ${headerHTML("Canlı İlçe & Mahalle Harita Radarı", "Vektörel yol ağı, mahalle pinleri ve otobüsün canlı GPS telemetrisi.")}
+                <div class="card list-card">
+                    <div>
+                        <div style="font-weight:700; font-size:14px;">SEFER: SB-204 | İSTANBUL - ANKARA</div>
+                        <div style="color:var(--accent); font-size:12px; margin-top:4px;">Aktif Konum: Sakarya İli, Serdivan İlçesi, Esentepe Mahallesi</div>
+                    </div>
+                    <button class="btn-primary" onclick="showToast('GPS verileri güncellendi!')">Haritayı Yenile</button>
+                </div>
+                <div class="card" style="padding:14px;">
+                    <div class="map-wrapper">
+                        <canvas id="radarCanvas"></canvas>
+                        <div class="map-overlay-hud">
+                            <div>GPS Sinyali: <span>%99 (Yüksek Hassasiyet)</span></div>
+                            <div style="margin-top:4px;">Rakım: <span>245m</span> • Hız: <span>88 km/s</span></div>
+                        </div>
+                    </div>
+                    <div style="color:var(--muted); font-size:12px; margin-top:10px;">
+                        🗺️ Gelişmiş Vektör Harita Katmanı: Otoyol hatları, ilçe sınırları ve canlı radar sinyali aktif.
+                    </div>
+                </div>
+            `;
+            initRadarMap();
+        }
+
+        function initRadarMap() {
+            cancelAnimationFrame(radarAnimFrame);
+            const canvas = document.getElementById("radarCanvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            let pulse = 0;
+
+            function draw() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width;
+                canvas.height = rect.height;
+                const w = canvas.width;
+                const h = canvas.height;
+
+                // Map Background
+                ctx.fillStyle = "#0B1322";
+                ctx.fillRect(0, 0, w, h);
+
+                // Subtle Topographic Water / Park Zones
+                ctx.fillStyle = "#0E1C33";
+                ctx.beginPath();
+                ctx.ellipse(w * 0.35, h * 0.82, 140, 60, 0.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = "#0D1F2D";
+                ctx.beginPath();
+                ctx.ellipse(w * 0.78, h * 0.18, 120, 50, -0.3, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Secondary Street Grid
+                ctx.strokeStyle = "#142036";
+                ctx.lineWidth = 1;
+                for (let x = 0; x < w; x += 45) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+                }
+                for (let y = 0; y < h; y += 45) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+                }
+
+                // Major Highways (Background Arteries)
+                ctx.strokeStyle = "#1B2B48";
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(0, h * 0.35);
+                ctx.quadraticCurveTo(w * 0.4, h * 0.45, w, h * 0.75);
+                ctx.stroke();
+
+                const nodes = [
+                    { x: w * 0.10, y: h * 0.80, city: "İSTANBUL", sub: "Esenler / Alibeyköy" },
+                    { x: w * 0.28, y: h * 0.65, city: "KOCAELİ", sub: "İzmit / Merkez" },
+                    { x: w * 0.48, y: h * 0.48, city: "SAKARYA", sub: "Serdivan / Esentepe" },
+                    { x: w * 0.70, y: h * 0.30, city: "BOLU", sub: "Bolu Dağı Tesisleri" },
+                    { x: w * 0.90, y: h * 0.16, city: "ANKARA", sub: "Yenimahalle / AŞTİ" }
+                ];
+
+                // Full Route Shadow & Base Line
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.strokeStyle = "#293B59";
+                ctx.lineWidth = 10;
+                ctx.beginPath();
+                nodes.forEach((n, i) => i === 0 ? ctx.moveTo(n.x, n.y) : ctx.lineTo(n.x, n.y));
+                ctx.stroke();
+
+                // Completed Route (Neon Green Glow)
+                ctx.shadowColor = "#00E575";
+                ctx.shadowBlur = 12;
+                ctx.strokeStyle = "#00E575";
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                for (let i = 0; i <= 2; i++) {
+                    i === 0 ? ctx.moveTo(nodes[i].x, nodes[i].y) : ctx.lineTo(nodes[i].x, nodes[i].y);
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // Nodes & Labels
+                nodes.forEach((n, i) => {
+                    const passed = i <= 2;
+                    ctx.fillStyle = passed ? "#00E575" : "#475569";
+                    ctx.strokeStyle = "#F8FAFC";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#F8FAFC";
+                    ctx.font = "bold 11px 'Segoe UI', sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText(n.city, n.x, n.y + 22);
+
+                    ctx.fillStyle = "#8A99AD";
+                    ctx.font = "10px 'Segoe UI', sans-serif";
+                    ctx.fillText(n.sub, n.x, n.y + 35);
+                });
+
+                // Live Bus Pulse Radar
+                const bus = nodes[2];
+                pulse = (pulse + 0.6) % 36;
+                ctx.strokeStyle = `rgba(251, 146, 60, ${1 - pulse / 36})`;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(bus.x, bus.y, 16 + pulse, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Bus Marker
+                ctx.fillStyle = "#FB923C";
+                ctx.strokeStyle = "#FFFFFF";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(bus.x, bus.y, 18, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#060913";
+                ctx.font = "bold 10px 'Segoe UI', sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("BUS", bus.x, bus.y);
+
+                radarAnimFrame = requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // 4. DRIVER & REVIEWS
+        function renderDriver() {
+            const d = state.driverInfo;
+            document.getElementById("mainContent").innerHTML = `
+                ${headerHTML("Şoför Bilgileri & Yolcu Değerlendirmeleri", "Şoförün son 1 aylık performansı, puanı ve yolcu yorumları.")}
+                <div class="card">
+                    <div class="stat-title" style="margin-bottom:8px;">👨‍✈️ KAPTAN PROFİLİ</div>
+                    <h2 style="font-size:20px; margin-bottom:6px;">Ad Soyad: ${d.name}</h2>
+                    <p style="color:var(--muted); font-size:13px; margin-bottom:8px;">Ehliyet Belgesi: ${d.license} • Sektör Deneyimi: ${d.experience}</p>
+                    <p style="color:var(--accent); font-weight:700; font-size:14px;">Son 1 Ayda Tamamlanan Sefer: ${d.lastMonthTrips} Sefer • Genel Puan: ${d.rating} ⭐ (${d.badge})</p>
+                </div>
+
+                <div class="split-grid">
+                    <div class="card">
+                        <div class="stat-title" style="margin-bottom:12px;">YOLCU DEĞERLENDİRME & YORUM EKLE</div>
+                        <label class="form-label">Puanınız (1 - 5 Yıldız):</label>
+                        <select id="ratingSelect" class="input-dark">
+                            <option value="5">5 ⭐⭐⭐⭐⭐</option>
+                            <option value="4">4 ⭐⭐⭐⭐</option>
+                            <option value="3">3 ⭐⭐⭐</option>
+                            <option value="2">2 ⭐⭐</option>
+                            <option value="1">1 ⭐</option>
+                        </select>
+                        <label class="form-label">Yolculuk Yorumunuz:</label>
+                        <textarea id="commentInput" rows="4" class="input-dark" placeholder="Deneyiminizi paylaşın..."></textarea>
+                        <button class="btn-primary" onclick="addReview()">Yorumu Gönder</button>
+                    </div>
+                    <div class="card">
+                        <div class="stat-title" style="margin-bottom:12px;">YOLCU YORUMLARI ARŞİVİ</div>
+                        <div id="reviewsList"></div>
+                    </div>
+                </div>
+            `;
+            renderReviewsList();
+        }
+
+        function renderReviewsList() {
+            const container = document.getElementById("reviewsList");
+            if (!container) return;
+            container.innerHTML = state.reviews.map(r => `
+                <div class="review-item">
+                    <div class="review-header">${r.user} • ${"⭐".repeat(r.rating)} <span style="color:var(--muted); font-weight:400;">(${r.date})</span></div>
+                    <div class="review-body">${r.comment}</div>
+                </div>
+            `).join("");
+        }
+
+        function addReview() {
+            const text = document.getElementById("commentInput").value.trim();
+            if (!text) {
+                showToast("Lütfen bir yorum yazın!");
+                return;
+            }
+            const rating = parseInt(document.getElementById("ratingSelect").value);
+            const today = new Date().toLocaleDateString("tr-TR");
+            state.reviews.unshift({
+                user: "Siz (Yolcu)",
+                rating: rating,
+                comment: text,
+                date: today
+            });
+            document.getElementById("commentInput").value = "";
+            renderReviewsList();
+            showToast("Yorumunuz başarıyla eklendi!");
+        }
+
+        // 5. SEGMENTS
+        function renderSegments() {
+            document.getElementById("mainContent").innerHTML = `
+                ${headerHTML("Güzergah Bölümleri (Segment Analizi)", "Güzergahın küçük parçalara ayrılarak incelenmesi.")}
+                ${state.segments.map(s => {
+                    const color = s.status === "Tamamlandı" ? "var(--accent)" : (s.status === "Aktif Bölüm" ? "var(--orange)" : "var(--muted)");
+                    return `
+                        <div class="card list-card">
+                            <div>
+                                <h3 style="font-size:16px; margin-bottom:6px;">${s.from} → ${s.to}</h3>
+                                <p style="color:var(--muted); font-size:13px;">Mesafe: ${s.km} km • Süre: ${s.est} • Gerçekleşen: ${s.act} • Hız: ${s.speed} km/s</p>
+                            </div>
+                            <div class="pill-badge" style="color:${color};">${s.status} (${s.delay})</div>
+                        </div>
+                    `;
+                }).join("")}
+            `;
+        }
+
+        // 6. SEAT SELECTION
+        function renderSeats() {
+            const rows = [
+                [1, 2, null, 3],
+                [4, 5, null, 6],
+                [7, 8, null, 9],
+                [10, 11, null, 12],
+                [13, 14, null, 15],
+                [19, 20, null, 21],
+                [22, 23, null, 24]
+            ];
+
+            document.getElementById("mainContent").innerHTML = `
+                ${headerHTML("Koltuk Seçimi & Rezervasyon", "2+1 Pullman yerleşim planı.")}
+                <div class="card">
+                    <div class="stat-title">2+1 PULLMAN OTOBÜS PLANI</div>
+                    <div class="seat-grid">
+                        ${rows.map(row => `
+                            <div class="seat-row">
+                                ${row.map(s => {
+                                    if (s === null) return `<div></div>`;
+                                    const isSelected = s === state.selectedSeat;
+                                    const isEmpty = s % 2 === 0;
+                                    const cls = isSelected ? "seat-selected" : (isEmpty ? "seat-empty" : "seat-taken");
+                                    return `<button class="seat-btn ${cls}" onclick="selectSeat(${s}, ${isEmpty || isSelected})">${s}</button>`;
+                                }).join("")}
+                            </div>
+                        `).join("")}
+                    </div>
+                    <p style="color:var(--muted); font-size:12px; text-align:center;">
+                        🟩 Yeşil: Sizin Koltuğunuz (No: ${state.selectedSeat}) | 🟦 Mavi: Boş | ⬛ Koyu: Dolu
+                    </p>
+                </div>
+            `;
+        }
+
+        function selectSeat(num, available) {
+            if (!available) {
+                showToast(`${num} numaralı koltuk dolu!`);
+                return;
+            }
+            state.selectedSeat = num;
+            renderSeats();
+            showToast(`${num} numaralı koltuk başarıyla rezerve edildi.`);
+        }
+
+        // 7. TRIPS
+        function renderTrips() {
+            const trips = [
+                { orig: "İstanbul (Esenler)", dest: "Ankara (AŞTİ)", date: "07 Aralık 2026", status: "Aktif Sefer", color: "var(--accent)" },
+                { orig: "Ankara", dest: "İzmir", date: "15 Aralık 2026", status: "Planlandı", color: "var(--accent-blue)" }
+            ];
+            document.getElementById("mainContent").innerHTML = `
+                ${headerHTML("Yolculuklarım", "Aktif ve planlanmış seyahatleriniz.")}
+                ${trips.map(t => `
+                    <div class="card list-card">
+                        <div>
+                            <h3 style="font-size:17px; margin-bottom:6px;">${t.orig} → ${t.dest}</h3>
+                            <p style="color:var(--muted); font-size:13px;">Tarih: ${t.date} • Koltuk: ${state.selectedSeat} • Şoför: ${state.driverInfo.name}</p>
+                        </div>
+                        <div class="pill-badge" style="color:${t.color};">${t.status}</div>
+                    </div>
+                `).join("")}
+            `;
+        }
+
+        // 8. SETTINGS
+        function renderSettings() {
+            const settings = [
+                ["Mimari Sürüm", "Smart Bus Enterprise v6.0 (Web Responsive Edition)"],
+                ["Harita Motoru", "Vektör Radar Stili (HTML5 Canvas Animasyonlu)"],
+                ["Şoför Sicil Sistemi", "Aktif Entegre Edildi"],
+                ["Yolcu Geri Bildirim Servisi", "Anlık Tarayıcı İçi Kayıt Aktif"]
+            ];
+            document.getElementById("mainContent").innerHTML = `
+                ${headerHTML("Sistem Ayarları", "Uygulama tercihleri ve şoför değerlendirme protokolü.")}
+                ${settings.map(([k, v]) => `
+                    <div class="card list-card">
+                        <div style="font-weight:700; font-size:14px;">${k}</div>
+                        <div style="color:var(--muted); font-size:13px;">${v}</div>
+                    </div>
+                `).join("")}
+            `;
+        }
+
+        // Initialize App
+        renderMenu();
+        renderDashboard();
+    </script>
+</body>
+</html>
